@@ -16,16 +16,19 @@ export default function FuelPage() {
   const [expenses, setExpenses] = useState<Expense[]>([])
   const [fuelForm, setFuelForm] = useState({ vehicle_id: '', liters: '', cost: '' })
   const [expenseForm, setExpenseForm] = useState({ vehicle_id: '', toll: '', misc: '' })
+  const [maintenanceCosts, setMaintenanceCosts] = useState<{ vehicle_id: string; cost: number }[]>([])
 
   async function loadAll() {
-    const [v, f, e] = await Promise.all([
+    const [v, f, e, m] = await Promise.all([
       supabase.from('vehicles').select('*'),
       supabase.from('fuel_logs').select('*, vehicles(reg_no)').order('date', { ascending: false }),
       supabase.from('expenses').select('*, vehicles(reg_no)').order('date', { ascending: false }),
+      supabase.from('maintenance_logs').select('vehicle_id, cost'),
     ])
     setVehicles(v.data || [])
     setFuelLogs(f.data || [])
     setExpenses(e.data || [])
+    setMaintenanceCosts(m.data || [])
   }
   useEffect(() => { loadAll() }, [])
 
@@ -55,7 +58,7 @@ export default function FuelPage() {
     <div>
       <h1 className="text-xl font-bold mb-4">Fuel & Expense Management</h1>
 
-      <div className="grid grid-cols-2 gap-6 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         <div className="border border-gray-800 p-4 rounded space-y-3">
           <h2 className="font-medium">+ Log Fuel</h2>
           <Select value={fuelForm.vehicle_id} onValueChange={v => setFuelForm({ ...fuelForm, vehicle_id: v })}>
@@ -93,6 +96,29 @@ export default function FuelPage() {
       <p className="text-right font-bold">
         Total Operational Cost (Fuel + Tolls/Misc): {totalFuelCost + totalExpenseCost}
       </p>
+
+      <div className="mt-8">
+        <p className="text-sm mb-2 text-gray-400">Total Operational Cost per Vehicle (Fuel + Maintenance)</p>
+        <table className="w-full text-sm">
+          <thead className="text-gray-400 text-left">
+            <tr><th className="py-2">Vehicle</th><th>Fuel Cost</th><th>Maintenance Cost</th><th>Total</th></tr>
+          </thead>
+          <tbody>
+            {vehicles.map(v => {
+              const fuelCost = fuelLogs.filter(f => f.vehicle_id === v.id).reduce((s, f) => s + Number(f.cost), 0)
+              const maintCost = maintenanceCosts.filter(m => m.vehicle_id === v.id).reduce((s, m) => s + Number(m.cost), 0)
+              return (
+                <tr key={v.id} className="border-t border-gray-800">
+                  <td className="py-2">{v.reg_no}</td>
+                  <td>{fuelCost}</td>
+                  <td>{maintCost}</td>
+                  <td className="font-bold">{fuelCost + maintCost}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

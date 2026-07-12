@@ -39,7 +39,7 @@ export default function SettingsPage() {
     <div>
       <h1 className="text-xl font-bold mb-4">Settings & RBAC</h1>
 
-      <div className="grid grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
           <h2 className="font-medium mb-3">Users</h2>
           <div className="space-y-2">
@@ -51,7 +51,7 @@ export default function SettingsPage() {
                 </div>
                 <Select
                   value={pending[p.id] ?? p.role}
-                  onValueChange={v => setPending({ ...pending, [p.id]: v })}
+                  onValueChange={v => setPending({ ...pending, [p.id]: v as string })}
                 >
                   <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
                   <SelectContent>

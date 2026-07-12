@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip } from 'recharts'
+import jsPDF from 'jspdf'
+import autoTable from 'jspdf-autotable'
 
 type VehicleCostRow = {
   reg_no: string
@@ -62,14 +64,34 @@ export default function ReportsPage() {
     a.click()
   }
 
+  function exportPDF() {
+    const doc = new jsPDF()
+    doc.setFontSize(16)
+    doc.text('TransitOps — Operational Report', 14, 15)
+    doc.setFontSize(10)
+    doc.text(`Generated: ${new Date().toLocaleDateString()}`, 14, 22)
+    doc.text(`Fleet Utilization: ${fleetUtilization}%   Total Operational Cost: ${totalCost}`, 14, 28)
+
+    autoTable(doc, {
+      startY: 34,
+      head: [['Vehicle', 'Fuel Cost', 'Maintenance Cost', 'Total Cost']],
+      body: rows.map(r => [r.reg_no, r.fuelCost, r.maintenanceCost, r.totalCost]),
+    })
+
+    doc.save('transitops_report.pdf')
+  }
+
   return (
     <div>
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-xl font-bold">Reports & Analytics</h1>
-        <button onClick={exportCSV} className="bg-orange-500 px-4 py-2 rounded text-sm">Export CSV</button>
+        <div className="space-x-2">
+          <button onClick={exportPDF} className="bg-blue-600 px-4 py-2 rounded text-sm">Export PDF</button>
+          <button onClick={exportCSV} className="bg-orange-500 px-4 py-2 rounded text-sm">Export CSV</button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <div className="border border-gray-800 rounded p-4">
           <p className="text-xs text-gray-400">Fleet Utilization</p>
           <p className="text-2xl font-bold">{fleetUtilization}%</p>

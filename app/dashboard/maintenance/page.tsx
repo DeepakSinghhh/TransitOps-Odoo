@@ -58,7 +58,7 @@ export default function MaintenancePage() {
   }
 
   return (
-    <div className="grid grid-cols-2 gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div>
         <h1 className="text-xl font-bold mb-4">Log Service Record</h1>
         <div className="space-y-3 border border-gray-800 p-4 rounded">

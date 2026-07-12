@@ -72,7 +72,7 @@ export default function TripsPage() {
   }
 
   return (
-    <div className="grid grid-cols-2 gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div>
         <h1 className="text-xl font-bold mb-4">Create Trip</h1>
         <div className="space-y-3 border border-gray-800 p-4 rounded">
