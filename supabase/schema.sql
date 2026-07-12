@@ -215,7 +215,11 @@ create or replace function handle_new_user()
 returns trigger as $$
 begin
   insert into public.profiles (id, email, role)
-  values (new.id, new.email, 'dispatcher');
+  values (
+    new.id,
+    new.email,
+    coalesce(new.raw_user_meta_data->>'role', 'dispatcher')
+  );
   return new;
 end;
 $$ language plpgsql security definer;
