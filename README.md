@@ -206,9 +206,3 @@ This exact flow is what the app is built and tested around.
 - Light mode toggle exists in the UI but full light-theme styling isn't applied across every page (app defaults to dark)
 
 ---
-
-## Team
-
-Built by **[Team Chaitanya / your team name]** for [Hackathon name], [date].
-
-- [Your name] — Full-stack development
